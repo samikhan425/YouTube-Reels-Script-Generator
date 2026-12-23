@@ -1,0 +1,184 @@
+{
+  "name": "YouTube Reels Script Generator",
+  "nodes": [
+    {
+      "parameters": {
+        "updates": [
+          "message"
+        ],
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegramTrigger",
+      "typeVersion": 1.5,
+      "position": [
+        0,
+        0
+      ],
+      "id": "3fa73301-a1f7-4035-8786-459b1bf71d78",
+      "name": "Telegram Trigger",
+      "webhookId": "2bfb7397-0329-466e-a948-ba5423e28438",
+      "credentials": {
+        "telegramApi": {
+          "id": "AFeNoRUnY8VCk1BS",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "models/gemini-3-flash-preview"
+        },
+        "messages": {
+          "values": [
+            {
+              "content": "=​Extract item, category, and amount from this message and return ONLY JSON like {\"item\":\"Chai\",\"category\":\"Food\",\"amount\":20}: {{ $json.message.text }}"
+            }
+          ]
+        },
+        "jsonOutput": true,
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.googleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        192,
+        0
+      ],
+      "id": "64446a42-87f5-4e56-a6c0-7f9a61e30cab",
+      "name": "Message a model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": null,
+          "name": "",
+          "__aiGatewayManaged": true
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "12jFEh5Qg8yFqxarxbgY5phZ6egnmpx3TLQWOoupbIDM",
+          "mode": "list",
+          "cachedResultName": "Sami Daily Expenses",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/12jFEh5Qg8yFqxarxbgY5phZ6egnmpx3TLQWOoupbIDM/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/12jFEh5Qg8yFqxarxbgY5phZ6egnmpx3TLQWOoupbIDM/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Date": "=​{{ $now.format('dd/MM/yyyy') }}",
+            "Item": "=​{{ JSON.parse($json.content.parts[0].text).item }}",
+            "Category": "=​{{ JSON.parse($json.content.parts[0].text).category }}",
+            "Amount": "=​{{ JSON.parse($json.content.parts[0].text).amount }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Date",
+              "displayName": "Date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Item",
+              "displayName": "Item",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Category",
+              "displayName": "Category",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Amount",
+              "displayName": "Amount",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        528,
+        0
+      ],
+      "id": "f5122bd9-2fdb-46e0-b007-245a6b649816",
+      "name": "Append row in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "Wyr1mOXovnuub0AG",
+          "name": "Google Sheets account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Telegram Trigger": {
+      "main": [
+        [
+          {
+            "node": "Message a model",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Message a model": {
+      "main": [
+        [
+          {
+            "node": "Append row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "567413c1-a77c-46d0-8aa4-7a21744e6ece",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "a151f0c40ac6a90402d1cc45d93f6d9e37952fa9368bab80f93ca37c50c2f48e"
+  },
+  "nodeGroups": [],
+  "id": "3T16kb2phWasAHg7",
+  "tags": []
+}
